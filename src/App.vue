@@ -1,7 +1,7 @@
 <script setup>
 import { reactive, ref } from "vue";
 import axios from "axios";
-import { mask } from "vue-the-mask";
+// import { mask } from "vue-the-mask";
 
 const cityOptions = [
   "Mumbai", "Delhi", "Bengaluru", "Chennai", "Hyderabad",
@@ -51,8 +51,9 @@ async function submitForm() {
   apiError.value = "";
 
   try {
-    const token = "YOUR_JWT_TOKEN"; // replace with actual JWT
-
+    const token = import.meta.env.VITE_JWT_TOKEN; // Replace with actual token
+    console.log(token);
+    
     const formData = new FormData();
 
     form.groups.forEach((group, i) => {
@@ -61,16 +62,18 @@ async function submitForm() {
       formData.append(`groups[${i}][mobile]`, group.mobile);
       formData.append(`groups[${i}][birthDate]`, group.birthDate);
       formData.append(`groups[${i}][gender]`, group.gender);
+
       group.languages.forEach((lang, j) =>
         formData.append(`groups[${i}][languages][${j}]`, lang)
       );
+
       group.cities.forEach((city, j) =>
         formData.append(`groups[${i}][cities][${j}]`, city)
       );
+
       formData.append(`groups[${i}][file]`, group.file);
     });
 
-    // API CALL
     await axios.post(
       "https://example.com/api/submit",
       formData,
@@ -82,13 +85,11 @@ async function submitForm() {
       }
     );
 
-    // Show submitted data without refresh
     submittedData.value = JSON.parse(JSON.stringify(form.groups));
 
     alert("Form submitted successfully!");
+
   } catch (error) {
-    console.log(error);
-    
     apiError.value = error.response?.data?.message || "API Error occurred.";
   }
 }
@@ -128,50 +129,64 @@ function formatDate(date) {
     <form @submit.prevent="submitForm">
 
       <div v-for="(group, index) in form.groups" :key="index" class="group-box">
-        
+
         <h3>Section {{ index + 1 }}</h3>
 
-        <label>Name:</label>
-        <input v-model="group.name" type="text" />
-
-        <label>Email:</label>
-        <input v-model="group.email" type="email" />
-
-        <label>Mobile Number:</label>
-        <input 
-          v-model="group.mobile"
-          v-mask="'(###) ###-####'"
-          placeholder="(844) 448-0110"
-        />
-
-        <label>Birth Date:</label>
-        <input v-model="group.birthDate" type="date" />
-
-        <label>Gender:</label>
-        <div class="radio-group">
-          <label><input type="radio" value="Male" v-model="group.gender" /> Male</label>
-          <label><input type="radio" value="Female" v-model="group.gender" /> Female</label>
-          <label><input type="radio" value="Other" v-model="group.gender" /> Other</label>
+        <div class="form-row">
+          <label>Name:</label>
+          <input v-model="group.name" type="text" />
         </div>
 
-        <label>Languages:</label>
-        <div>
-          <label><input type="checkbox" value="Angular" v-model="group.languages" /> Angular</label>
-          <label><input type="checkbox" value="Vue.js" v-model="group.languages" /> Vue.js</label>
-          <label><input type="checkbox" value="React.js" v-model="group.languages" /> React.js</label>
+        <div class="form-row">
+          <label>Email:</label>
+          <input v-model="group.email" type="email" />
         </div>
 
-        <label>Cities:</label>
-        <select v-model="group.cities" multiple size="6">
-          <option v-for="city in cityOptions" :key="city">{{ city }}</option>
-        </select>
+        <div class="form-row">
+          <label>Mobile Number:</label>
+          <input 
+            v-model="group.mobile"
+            v-mask="'(###) ###-####'"
+            placeholder="(844) 448-0110"
+          />
+        </div>
 
-        <label>Upload File (JPEG/PDF):</label>
-        <input type="file" @change="e => handleFile(e, index)" />
+        <div class="form-row">
+          <label>Birth Date:</label>
+          <input v-model="group.birthDate" type="date" />
+        </div>
 
-        <button type="button" @click="removeGroup(index)" class="remove-btn">
-          Remove
-        </button>
+        <div class="form-row">
+          <label>Gender:</label>
+          <div class="radio-group">
+            <label><input type="radio" value="Male" v-model="group.gender" /> Male</label>
+            <label><input type="radio" value="Female" v-model="group.gender" /> Female</label>
+            <label><input type="radio" value="Other" v-model="group.gender" /> Other</label>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Languages:</label>
+          <div class="checkbox-group">
+            <label><input type="checkbox" value="Angular" v-model="group.languages" /> Angular</label>
+            <label><input type="checkbox" value="Vue.js" v-model="group.languages" /> Vue.js</label>
+            <label><input type="checkbox" value="React.js" v-model="group.languages" /> React.js</label>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>Cities:</label>
+          <select v-model="group.cities" multiple>
+            <option v-for="city in cityOptions" :key="city">{{ city }}</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label>Upload File (JPEG/PDF):</label>
+          <input type="file" @change="e => handleFile(e, index)" />
+        </div>
+
+        <button type="button" @click="removeGroup(index)" class="remove-btn">Remove</button>
 
       </div>
 
@@ -185,7 +200,7 @@ function formatDate(date) {
     <div v-if="submittedData.length" class="result-section">
       <h2>Submitted Details</h2>
 
-      <table border="1">
+      <table>
         <thead>
           <tr>
             <th>Section</th>
@@ -218,6 +233,7 @@ function formatDate(date) {
 
   </div>
 </template>
+
 <style scoped>
 .container {
   max-width: 1000px;
@@ -250,7 +266,7 @@ function formatDate(date) {
 }
 
 label {
-  width: 140px;
+  width: 160px;
   font-weight: 600;
   color: #444;
 }
@@ -262,7 +278,7 @@ select {
   padding: 8px 10px;
   border: 1px solid #ccc;
   border-radius: 6px;
-  width: 230px;
+  width: 240px;
   font-size: 14px;
 }
 
@@ -277,8 +293,8 @@ input[type="file"] {
 }
 
 select[multiple] {
-  height: 120px;
-  width: 220px;
+  height: 130px;
+  width: 240px;
   padding: 5px;
 }
 
@@ -331,7 +347,6 @@ th {
   background: #007bff;
   color: white;
   padding: 10px;
-  text-align: left;
   font-size: 14px;
 }
 
@@ -350,4 +365,3 @@ td {
   border-radius: 6px;
 }
 </style>
-
